@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1, user-scalable=no">
+<title>Dailyloan24 - Simulation Mode</title>
+<link rel="shortcut icon" href="images/logo/favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+
+<style>
+body { font-family: Arial, sans-serif; background:#f3f3f3; margin:0; padding:0;}
+.appHeader { display:flex; justify-content: space-between; align-items:center; background:#dc2625; color:white; padding:10px; position:fixed; top:0; width:100%; z-index:999; border-radius:0 0 10px 10px; }
+.appHeader .pageTitle { font-weight:bold; font-size:18px; }
+.appHeader .left img { width:40px; height:40px; border-radius:50%; }
+.footer { border-radius: 5px 5px 0px 0px; border-top: 1px solid #454545; background: #fff; position:fixed; bottom:0; width:100%; z-index:999; }
+.footer i { font-size:30px; }
+.container { margin-top:120px; margin-bottom:70px; }
+.card-btn { border-radius:8px; padding:7px 10px; margin-bottom:5px; color:white; border:none; width:100%; }
+.text-small { font-size:12px; }
+.carousel-inner img { height:150px !important; object-fit:cover; border-radius:10px; }
+.toast-success { background-color:#198754 !important; color:white !important; }
+.toast-error { background-color:#dc3545 !important; color:white !important; }
+.modal-body i { font-size:50px; margin-bottom:10px; }
+table { font-size:12px; }
+.section { margin-top:20px; }
+</style>
+</head>
+<body>
+
+<!-- App Header -->
+<div class="appHeader">
+    <div class="left">
+        <a href="#" class="headerButton" onclick="actionSimulate('সাইডবার খোলা হয়েছে')">
+            <img src="images/xitdev.png" alt="avatar">
+        </a>
+    </div>
+    <div class="pageTitle">Dailyloan24 Simulation</div>
+    <div class="right">
+        <a href="#" onclick="logoutSim()"><i class="bx bx-log-out" style="font-size:30px;color:white;"></i></a>
+    </div>
+</div>
+
+<!-- Balance Section -->
+<div class="text-center mt-5">
+    <span id="tap" onclick="actionSimulate('ব্যালেন্স দেখানো হয়েছে')" style="cursor:pointer; color:#dc2625;">Tap To Balance</span>
+    <span id="bal" style="display:none;">0.00 ৳</span>
+</div>
+
+<div class="container">
+
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-body p-4 text-center">
+        <h5 class="fw-semibold mb-3">লগইন / রেজিস্ট্রেশন</h5>
+        <form id="loginForm">
+          <input type="text" id="userName" class="form-control mb-2" placeholder="নাম লিখুন" required>
+          <input type="text" id="userMobile" class="form-control mb-2" placeholder="মোবাইল নাম্বার" required>
+          <button type="submit" class="btn btn-primary w-100">লগইন</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feature Buttons -->
+<div id="features" class="row mt-3 text-center g-2">
+    <div class="col-3">
+        <button class="card-btn" style="background:#dd7e8a;" onclick="showSection('loanApply')"><i class="bx bx-shield-plus"></i><br>লোন আবেদন</button>
+    </div>
+    <div class="col-3">
+        <button class="card-btn" style="background:#6ea787;" onclick="showSection('cashOut')"><i class="bx bx-shield-minus"></i><br>ক্যাশ আউট</button>
+    </div>
+    <div class="col-3">
+        <button class="card-btn" style="background:#3ba0a0;" onclick="showSection('deposit')"><i class="bx bx-wallet"></i><br>জমা দিন</button>
+    </div>
+    <div class="col-3">
+        <button class="card-btn" style="background:#e78a5c;" onclick="openProfilePage()"><i class="bx bx-user-circle"></i><br>প্রোফাইল</button>
+    </div>
+    <div class="col-3">
+        <button class="card-btn" style="background:#915799;" onclick="showSection('loanHistory')"><i class="bx bx-spreadsheet"></i><br>আমার লোন</button>
+    </div>
+    <div class="col-3">
+        <button class="card-btn" style="background:#5d7669;" onclick="showSection('transactions')"><i class="bx bx-spreadsheet"></i><br>লেনদেনসমূহ</button>
+    </div>
+    <div class="col-3">
+        <button class="card-btn" style="background:#be5198;" onclick="actionSimulate('যোগাযোগ')"><i class="bx bxl-whatsapp"></i><br>যোগাযোগ</button>
+    </div>
+    <div class="col-3">
+        <button class="card-btn" style="background:#957360;" onclick="actionSimulate('সম্পর্কে')"><i class="bx bx-info-circle"></i><br>সম্পর্কে</button>
+    </div>
+</div>
+
+<!-- Sections -->
+<div id="contentArea" class="mt-3">
+
+<!-- Loan Apply -->
+<div id="loanApply" class="section" style="display:none;">
+    <h5>💰 লোন আবেদন ফর্ম (Simulation)</h5>
+    <p>ফেক ডাটা ব্যবহার করুন, ব্যালেন্স পরিবর্তন হবে না।</p>
+    <form onsubmit="submitForm(event)">
+        <input class="form-control mb-2" type="text" placeholder="নাম" required>
+        <input class="form-control mb-2" type="text" placeholder="মোবাইল নাম্বার" required>
+        <input class="form-control mb-2" type="number" placeholder="লোনের পরিমাণ" required>
+        <button type="submit" class="btn btn-success">বাবদী জমা দিন</button>
+    </form>
+</div>
+
+<!-- Cash Out -->
+<div id="cashOut" class="section" style="display:none;">
+    <h5>💵 ক্যাশ আউট (Simulation)</h5>
+    <table class="table table-sm table-bordered">
+        <tr><th>তারিখ</th><th>পরিমাণ</th><th>স্ট্যাটাস</th></tr>
+        <tr><td>2026-02-11</td><td>1000 ৳</td><td>সম্পন্ন</td></tr>
+        <tr><td>2026-02-10</td><td>500 ৳</td><td>সম্পন্ন</td></tr>
+    </table>
+</div>
+
+<!-- Deposit -->
+<div id="deposit" class="section" style="display:none;">
+    <h5>🏦 জমা (Simulation)</h5>
+    <table class="table table-sm table-bordered">
+        <tr><th>তারিখ</th><th>পরিমাণ</th><th>স্ট্যাটাস</th></tr>
+        <tr><td>2026-02-11</td><td>2000 ৳</td><td>সম্পন্ন</td></tr>
+        <tr><td>2026-02-09</td><td>1500 ৳</td><td>সম্পন্ন</td></tr>
+    </table>
+</div>
+
+<!-- Loan History -->
+<div id="loanHistory" class="section" style="display:none;">
+    <h5>📄 আমার লোন</h5>
+    <table class="table table-sm table-bordered">
+        <tr><th>তারিখ</th><th>পরিমাণ</th><th>স্ট্যাটাস</th></tr>
+        <tr><td>2026-01-30</td><td>5000 ৳</td><td>সম্পন্ন</td></tr>
+        <tr><td>2026-01-25</td><td>3000 ৳</td><td>মুলতুবি</td></tr>
+    </table>
+</div>
+
+<!-- Transactions -->
+<div id="transactions" class="section" style="display:none;">
+    <h5>💳 লেনদেনসমূহ</h5>
+    <table class="table table-sm table-bordered">
+        <tr><th>তারিখ</th><th>বিবরণ</th><th>পরিমাণ</th></tr>
+        <tr><td>2026-02-10</td><td>ক্যাশ আউট</td><td>500 ৳</td></tr>
+        <tr><td>2026-02-09</td><td>জমা</td><td>1500 ৳</td></tr>
+    </table>
+</div>
+
+</div> <!-- End ContentArea -->
+
+<!-- Footer -->
+<footer class="footer py-1">
+    <div class="row text-center">
+        <div class="col-4"><i class="bx bx-home"></i><br>হোম</div>
+        <div class="col-4"><i class="bx bx-money"></i><br>লোন</div>
+        <div class="col-4"><i class="bx bx-envelope"></i><br>ইনবক্স</div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+<script>
+// User data & login
+var loggedIn=false;
+var userData={};
+
+document.addEventListener('DOMContentLoaded',function(){
+    var loginModal=new bootstrap.Modal(document.getElementById('loginModal'));
+    loginModal.show();
+});
+
+$('#loginForm').on('submit',function(e){
+    e.preventDefault();
+    userData.name=document.getElementById('userName').value;
+    userData.mobile=document.getElementById('userMobile').value;
+    userData.nid=Math.floor(1000000000 + Math.random()*9000000000); // Random NID
+    loggedIn=true;
+    toastr.success("লগইন সফল হয়েছে! (Simulation)");
+    var loginModal=bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+    loginModal.hide();
+});
+
+// Feature simulation
+function actionSimulate(feature){
+    toastr.options={"closeButton":true,"progressBar":true};
+    toastr.success(feature+" ক্লিক হয়েছে (ব্যালেন্স পরিবর্তন হয় নি)।");
+}
+
+// Section toggle
+function showSection(id){
+    document.querySelectorAll('.section').forEach(sec=>sec.style.display='none');
+    document.getElementById(id).style.display='block';
+    actionSimulate(id+" খোলা হয়েছে");
+}
+
+// Form submission
+function submitForm(e){
+    e.preventDefault();
+    toastr.success("লোন আবেদন জমা হয়েছে (Simulation, ব্যালেন্স পরিবর্তন হয়নি)");
+}
+
+// Profile page
+function openProfilePage(){
+    if(!loggedIn){ toastr.error("প্রথমে লগইন করুন!"); return; }
+    document.querySelectorAll('.section').forEach(sec=>sec.style.display='none');
+    document.getElementById('features').style.display='none';
+    if(!document.getElementById('profilePage')){
+        var profilePage=document.createElement('div');
+        profilePage.id='profilePage';
+        profilePage.className='section';
+        profilePage.innerHTML=`
+            <h4>👤 প্রোফাইল পেজ</h4>
+            <p>নাম: ${userData.name}</p>
+            <p>মোবাইল: ${userData.mobile}</p>
+            <p>NID: ${userData.nid}</p>
+            <button class="btn btn-primary mt-3" onclick="backToHome()">হোমে ফিরে যান</button>
+        `;
+        document.getElementById('contentArea').appendChild(profilePage);
+    }
+    document.getElementById('profilePage').style.display='block';
+}
+
+function backToHome(){
+    document.getElementById('profilePage').style.display='none';
+    document.getElementById('features').style.display='block';
+}
+
+// Logout
+function logoutSim(){
+    if(!loggedIn){ toastr.error("আপনি লগইন করেননি!"); return; }
+    loggedIn=false;
+    userData={};
+    toastr.success("লগআউট হয়েছে!");
+    var loginModal=new bootstrap.Modal(document.getElementById('loginModal'));
+    loginModal.show();
+}
+
+</script>
+
+</body>
+</html>
